@@ -1,0 +1,6 @@
+venv/
+.env
+jobs.db
+worker.log
+__pycache__/
+*.pdf

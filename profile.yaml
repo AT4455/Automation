@@ -1,0 +1,109 @@
+target_roles:
+  - software engineer
+  - backend
+  - full stack
+  - sde
+  - data analyst
+  - business analyst
+  - machine learning
+  - ai engineer
+  - developer
+  - intern
+  - graduate
+  - new grad
+  - junior
+  - associate
+
+skills:
+  - python
+  - sql
+  - mysql
+  - c
+  - java
+  - javascript
+  - html
+  - css
+  - node.js
+  - websockets
+  - fastapi
+  - sqlite
+  - pandas
+  - tensorflow
+  - machine learning
+  - nlp
+  - data analysis
+  - data cleaning
+  - power bi
+  - tableau
+  - excel
+  - git
+  - github
+  - playwright
+  - rest api
+
+preferred_locations:
+  - chennai
+  - bengaluru
+  - bangalore
+  - hyderabad
+  - pune
+  - remote
+  - india
+
+excluded_title_keywords:
+  - senior
+  - sr
+  - staff
+  - principal
+  - lead
+  - manager
+  - director
+  - vp
+  - head of
+  - architect
+  - iii
+  - iv
+
+max_experience_years: 1
+
+applicant:
+  first_name: "Thanuj Guptha"
+  last_name: "Alavala"
+  email: "alavalathanujguptha@gmail.com"
+  phone: "+91 7095901412"
+  linkedin: "https://www.linkedin.com/in/alavala-thanuj-guptha-b74a49287"
+  github: "https://github.com/AT4455"
+  college: "SRM Institute of Science and Technology, Kattankulathur"
+  degree: "B.E. Computer Science and Engineering (AI & ML)"
+  cgpa: "8.0"
+  graduation_year: "2027"
+  resume_path: "C:/Automation/Thanuj_Guptha_Alavala_Resume_ATS in full details.pdf"
+
+resume_bullets:
+  - "Designed AutoDC, a four-stage data pipeline (Ingest, Assess, Clean, Drift Monitor) using Python, Pandas, Isolation Forest, DBSCAN, PCA, and SMOTE, improving dataset quality scores by 29 points while cutting dataset size by 32% and training time by 30%."
+  - "Developed HI-DBSF (Hybrid Isolation-DBSCAN Forest) for global and local anomaly detection, benchmarked across 26 tabular and image datasets with an F1-score of 0.89 and 91% precision on the CIFAR-10 noisy subset."
+  - "Developed Rapid Dine on Midway System, a real-time food ordering platform using HTML, CSS, JavaScript, Node.js, MySQL, and WebSockets with GPS tracking, geofencing, and SQL triggers."
+  - "Built an AI-based voice-controlled personal assistant (Jarvis) in Python using NLP, speech recognition, and text-to-speech output."
+  - "Completed Deloitte Data Analytics Job Simulation using Excel and Tableau to classify and visualize forensic datasets and uncover fraud risk indicators."
+  - "Completed 10-week AICTE EduSkills & Google for Developers AI-ML Virtual Internship covering Artificial Intelligence, Machine Learning, Python, and Data Analysis."
+
+boards:
+  greenhouse:
+    - sigmoid
+    - enterpret
+    - addepar1
+    - singlestore
+    - point72
+    - speechify
+    - stripe
+    - gitlab
+  lever:
+    - paytm
+    - acceldata
+    - neuron7
+  ashby:
+    - aiprise
+    - certifyos
+    - granica
+    - Commure
+    - Level-AI
