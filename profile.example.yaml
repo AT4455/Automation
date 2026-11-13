@@ -1,0 +1,75 @@
+target_roles:
+  - software engineer
+  - backend
+  - full stack
+  - sde
+  - data analyst
+  - machine learning
+  - developer
+  - intern
+  - graduate
+  - new grad
+  - junior
+  - associate
+
+skills:
+  - python
+  - sql
+  - fastapi
+  - javascript
+  - git
+  - docker
+  - playwright
+  - rest api
+
+preferred_locations:
+  - bengaluru
+  - chennai
+  - hyderabad
+  - pune
+  - remote
+  - india
+
+excluded_title_keywords:
+  - senior
+  - sr
+  - staff
+  - principal
+  - lead
+  - manager
+  - director
+  - vp
+  - head of
+  - architect
+  - iii
+  - iv
+
+max_experience_years: 1
+
+applicant:
+  first_name: "FirstName"
+  last_name: "LastName"
+  email: "you@example.com"
+  phone: "+91 0000000000"
+  linkedin: "https://www.linkedin.com/in/your-profile"
+  github: "https://github.com/your-username"
+  college: "Your University Name"
+  degree: "B.E. / B.Tech Computer Science"
+  cgpa: "8.0"
+  graduation_year: "2027"
+  resume_path: "C:/Automation/resume.pdf"
+
+resume_bullets:
+  - "Built a REST API backend using Python, FastAPI, and SQLite for automated data processing."
+  - "Developed a data pipeline and analytics dashboard using Python, SQL, and visualization tools."
+  - "Automated browser workflows and form testing using Playwright and Python."
+
+boards:
+  greenhouse:
+    - stripe
+    - gitlab
+  lever:
+    - paytm
+  ashby:
+    - linear
+    - posthog
