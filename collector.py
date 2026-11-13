@@ -48,9 +48,6 @@ def fetch_lever_jobs(company_slug: str) -> list[dict]:
     return results
 
 
-def save_jobs(db: Session, jobs: list[dict]) -> dict:
-    existing_hashes = {row[0] for row in db.query(models.Job)}
-
 def fetch_ashby_jobs(board_name: str) -> list[dict]:
     url = f"https://api.ashbyhq.com/posting-api/job-board/{board_name}"
     resp = httpx.get(url, timeout=15.0)
@@ -73,3 +70,35 @@ def fetch_ashby_jobs(board_name: str) -> list[dict]:
             }
         )
     return results
+
+
+def save_jobs(db: Session, jobs: list[dict]) -> dict:
+    existing_hashes = {row[0] for row in db.query(models.Job.dedupe_hash).all()}
+    inserted = 0
+    skipped = 0
+
+    for job in jobs:
+        if not job["title"] or not job["url"]:
+            continue
+
+        dedupe_hash = models.make_dedupe_hash(job["company"], job["title"], job["location"])
+        if dedupe_hash in existing_hashes:
+            skipped += 1
+            continue
+
+        existing_hashes.add(dedupe_hash)
+        db.add(
+            models.Job(
+                dedupe_hash=dedupe_hash,
+                company=job["company"],
+                title=job["title"],
+                location=job["location"],
+                source=job["source"],
+                url=job["url"],
+                description=job["description"],
+            )
+        )
+        inserted += 1
+
+    db.commit()
+    return {"inserted": inserted, "skipped": skipped}

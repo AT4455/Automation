@@ -107,3 +107,6 @@ boards:
     - granica
     - Commure
     - Level-AI
+
+Boards: {'greenhouse': ['sigmoid', 'enterpret', 'addepar1', 'singlestore', 'point72', 'speechify', 'stripe', 'gitlab'], 'lever': ['paytm', 'acceldata', 'neuron7'], 'ashby': ['aiprise', 'certifyos', 'granica', 'Commure', 'Level-AI']}
+Jobs in DB: 0
