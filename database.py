@@ -5,8 +5,9 @@ from sqlalchemy.orm import declarative_base, sessionmaker
 
 load_dotenv()
 
-DATABASE_URL = os.getenv("DATABASE_URL") or "sqlite:///./jobs.db"
-
+DATABASE_URL = (os.getenv("DATABASE_URL") or "sqlite:///./jobs.db").strip().strip('"').strip("'")
+if DATABASE_URL.startswith("DATABASE_URL="):
+    DATABASE_URL = DATABASE_URL.split("=", 1)[1].strip().strip('"').strip("'")
 if DATABASE_URL.startswith("postgres://"):
     DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
 
