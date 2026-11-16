@@ -7,3 +7,4 @@ httpx
 pyyaml
 streamlit
 google-genai
+psycopg[binary]
