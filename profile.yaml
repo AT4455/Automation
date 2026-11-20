@@ -1,5 +1,7 @@
 target_roles:
   - software engineer
+  - associate software engineer
+  - associate system engineer
   - backend
   - full stack
   - sde
@@ -7,7 +9,10 @@ target_roles:
   - business analyst
   - machine learning
   - ai engineer
+  - generative ai
   - developer
+  - trainee
+  - graduate engineer trainee
   - intern
   - graduate
   - new grad
@@ -18,6 +23,9 @@ skills:
   - python
   - sql
   - mysql
+  - postgresql
+  - mongodb
+  - sqlalchemy
   - c
   - java
   - javascript
@@ -28,16 +36,27 @@ skills:
   - fastapi
   - sqlite
   - pandas
+  - numpy
+  - scikit-learn
   - tensorflow
   - machine learning
+  - deep learning
   - nlp
+  - llm
+  - rag
+  - ai agents
   - data analysis
   - data cleaning
+  - anomaly detection
   - power bi
   - tableau
   - excel
+  - dsa
+  - oop
+  - dbms
   - git
   - github
+  - github actions
   - playwright
   - rest api
 
@@ -61,10 +80,20 @@ excluded_title_keywords:
   - vp
   - head of
   - architect
+  - experienced
+  - mid-level
+  - ii
   - iii
   - iv
+  - sde-2
+  - sde 2
+  - sde-3
+  - hardware
+  - embedded
+  - iot
+  - sales
 
-max_experience_years: 1
+max_experience_years: 0
 
 applicant:
   first_name: "Thanuj Guptha"
@@ -107,6 +136,3 @@ boards:
     - granica
     - Commure
     - Level-AI
-
-Boards: {'greenhouse': ['sigmoid', 'enterpret', 'addepar1', 'singlestore', 'point72', 'speechify', 'stripe', 'gitlab'], 'lever': ['paytm', 'acceldata', 'neuron7'], 'ashby': ['aiprise', 'certifyos', 'granica', 'Commure', 'Level-AI']}
-Jobs in DB: 0

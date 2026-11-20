@@ -9,6 +9,7 @@ import models
 import scorer
 import tailor
 from database import SessionLocal
+from database import Base, SessionLocal, engine
 
 STATUS_OPTIONS = [
     "Queued",
@@ -22,6 +23,7 @@ STATUS_OPTIONS = [
 
 st.set_page_config(page_title="Job Search Copilot", layout="wide")
 st.title("Job Search Copilot")
+Base.metadata.create_all(bind=engine)
 st.session_state.setdefault("tailored_cache", {})
 
 

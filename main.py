@@ -1,21 +1,26 @@
 import os
-from typing import List, Optional
+from typing import List, Literal, Optional
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy.orm import Session
-from typing import List, Literal, Optional
-from fastapi import Depends, FastAPI, HTTPException
 
 import collector
 import models
 import tailor
 from database import Base, engine, get_db
+from filters import is_fresher_job
 
 load_dotenv()
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Job Search Copilot")
+
+
+def _get_field(job, key: str) -> str:
+    if isinstance(job, dict):
+        return str(job.get(key, "") or "")
+    return str(getattr(job, key, "") or "")
 
 
 class JobCreate(BaseModel):
@@ -44,6 +49,22 @@ class JobOut(BaseModel):
 class CollectRequest(BaseModel):
     greenhouse_boards: List[str] = ["stripe", "gitlab"]
     lever_companies: List[str] = ["paytm"]
+    ashby_boards: List[str] = ["linear", "posthog"]
+
+
+AllowedStatus = Literal[
+    "Queued",
+    "Filtered",
+    "Skipped",
+    "Applied",
+    "OA",
+    "Interview",
+    "Rejected",
+]
+
+
+class StatusUpdate(BaseModel):
+    status: AllowedStatus
 
 
 @app.get("/")
@@ -53,6 +74,9 @@ def root():
 
 @app.post("/jobs")
 def create_job(job: JobCreate, db: Session = Depends(get_db)):
+    if not is_fresher_job(job.title, job.description):
+        return {"action": "skipped", "reason": "experience_required"}
+
     dedupe_hash = models.make_dedupe_hash(job.company, job.title, job.location)
     existing = db.query(models.Job).filter(models.Job.dedupe_hash == dedupe_hash).first()
 
@@ -100,22 +124,27 @@ def collect_jobs(payload: CollectRequest, db: Session = Depends(get_db)):
         except Exception as exc:
             errors.append({"source": "lever", "company": slug, "error": str(exc)})
 
-    stats = collector.save_jobs(db, collected)
-    return {**stats, "total_fetched": len(collected), "errors": errors}
+    for board in payload.ashby_boards:
+        try:
+            collected.extend(collector.fetch_ashby_jobs(board))
+        except Exception as exc:
+            errors.append({"source": "ashby", "board": board, "error": str(exc)})
 
-AllowedStatus = Literal[
-    "Queued",
-    "Filtered",
-    "Skipped",
-    "Applied",
-    "OA",
-    "Interview",
-    "Rejected",
-]
+    # Filter out experience-only jobs before saving to jobs.db
+    fresher_jobs = [
+        job for job in collected
+        if is_fresher_job(_get_field(job, "title"), _get_field(job, "description"))
+    ]
 
+    stats = collector.save_jobs(db, fresher_jobs)
+    return {
+        **stats,
+        "total_fetched": len(collected),
+        "fresher_kept": len(fresher_jobs),
+        "experience_filtered_out": len(collected) - len(fresher_jobs),
+        "errors": errors,
+    }
 
-class StatusUpdate(BaseModel):
-    status: AllowedStatus
 
 @app.patch("/jobs/{job_id}/status", response_model=JobOut)
 def update_job_status(job_id: int, payload: StatusUpdate, db: Session = Depends(get_db)):
@@ -127,6 +156,7 @@ def update_job_status(job_id: int, payload: StatusUpdate, db: Session = Depends(
     db.commit()
     db.refresh(job)
     return job
+
 
 @app.post("/jobs/{job_id}/tailor")
 def tailor_job(job_id: int, db: Session = Depends(get_db)):
@@ -149,34 +179,3 @@ def tailor_job(job_id: int, db: Session = Depends(get_db)):
         "title": job.title,
         "tailored_output": tailored_text,
     }
-
-class CollectRequest(BaseModel):
-    greenhouse_boards: List[str] = ["stripe", "gitlab"]
-    lever_companies: List[str] = ["paytm"]
-    ashby_boards: List[str] = ["linear", "posthog"]
-
-@app.post("/collect")
-def collect_jobs(payload: CollectRequest, db: Session = Depends(get_db)):
-    collected = []
-    errors = []
-
-    for token in payload.greenhouse_boards:
-        try:
-            collected.extend(collector.fetch_greenhouse_jobs(token))
-        except Exception as exc:
-            errors.append({"source": "greenhouse", "board": token, "error": str(exc)})
-
-    for slug in payload.lever_companies:
-        try:
-            collected.extend(collector.fetch_lever_jobs(slug))
-        except Exception as exc:
-            errors.append({"source": "lever", "company": slug, "error": str(exc)})
-
-    for board in payload.ashby_boards:
-        try:
-            collected.extend(collector.fetch_ashby_jobs(board))
-        except Exception as exc:
-            errors.append({"source": "ashby", "board": board, "error": str(exc)})
-
-    stats = collector.save_jobs(db, collected)
-    return {**stats, "total_fetched": len(collected), "errors": errors}
