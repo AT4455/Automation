@@ -102,3 +102,39 @@ def save_jobs(db: Session, jobs: list[dict]) -> dict:
 
     db.commit()
     return {"inserted": inserted, "skipped": skipped}
+from jobspy import scrape_jobs
+
+def fetch_indian_portal_jobs() -> list[dict]:
+    cities = ["Bengaluru, India", "Hyderabad, India", "Chennai, India"]
+    queries = [
+        "AI Engineer Fresher",
+        "Data Analyst Fresher",
+        "Software Engineer Fresher",
+    ]
+    results = []
+
+    for city in cities:
+        for query in queries:
+            try:
+                df = scrape_jobs(
+                    site_name=["linkedin", "indeed", "google"],
+                    search_term=query,
+                    google_search_term=f"{query} jobs in {city} since yesterday",
+                    location=city,
+                    results_wanted=10,
+                    hours_old=48,
+                    country_indeed="India",
+                )
+                for _, row in df.iterrows():
+                    results.append({
+                        "company": str(row.get("company") or "Unknown"),
+                        "title": str(row.get("title") or ""),
+                        "location": str(row.get("location") or city),
+                        "source": str(row.get("site") or "portal"),
+                        "url": str(row.get("job_url") or ""),
+                        "description": str(row.get("description") or ""),
+                    })
+            except Exception as exc:
+                print(f"Portal scrape error ({city} / {query}): {exc}")
+
+    return results

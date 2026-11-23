@@ -45,3 +45,33 @@ def is_fresher_job(title: str, description: str) -> bool:
             return False
 
     return True
+INDIA_LOCATIONS = [
+    "india", "bengaluru", "bangalore", "hyderabad", "chennai",
+    "pune", "mumbai", "delhi", "noida", "gurgaon", "gurugram", "kolkata"
+]
+
+FOREIGN_BLOCKLIST = [
+    "united states", "usa", "u.s.", "us remote", "remote - us", "remote (us)",
+    "canada", "united kingdom", "uk", "london", "europe", "emea", "germany",
+    "france", "australia", "singapore", "ireland", "dublin", "japan", "brazil",
+    "latam", "north america", "new york", "san francisco", "california", "texas"
+]
+
+def is_india_or_remote_job(location: str) -> bool:
+    loc = (location or "").lower().strip()
+    if not loc:
+        return False
+
+    # 1. Block foreign locations (unless India is explicitly included too)
+    if any(foreign in loc for foreign in FOREIGN_BLOCKLIST) and "india" not in loc:
+        return False
+
+    # 2. Allow Indian cities/country
+    if any(city in loc for city in INDIA_LOCATIONS):
+        return True
+
+    # 3. Allow global remote (since US/UK/EU remote was already blocked above)
+    if "remote" in loc or "work from home" in loc:
+        return True
+
+    return False

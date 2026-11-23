@@ -4,6 +4,7 @@ from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy.orm import Session
+from filters import is_fresher_job, is_india_or_remote_job
 
 import collector
 import models
@@ -144,7 +145,11 @@ def collect_jobs(payload: CollectRequest, db: Session = Depends(get_db)):
         "experience_filtered_out": len(collected) - len(fresher_jobs),
         "errors": errors,
     }
-
+    fresher_jobs = [
+        job for job in collected
+        if is_fresher_job(_get_field(job, "title"), _get_field(job, "description"))
+        and is_india_or_remote_job(_get_field(job, "location"))
+    ]
 
 @app.patch("/jobs/{job_id}/status", response_model=JobOut)
 def update_job_status(job_id: int, payload: StatusUpdate, db: Session = Depends(get_db)):
