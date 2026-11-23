@@ -8,12 +8,19 @@ import collector
 import models
 import scorer
 from database import Base, SessionLocal, engine
+from filters import is_fresher_job, is_india_or_remote_job
 
 load_dotenv()
 Base.metadata.create_all(bind=engine)
 
 MIN_ALERT_SCORE = 60.0
 INTERVAL_HOURS = 4
+
+
+def _get_field(item, key: str) -> str:
+    if isinstance(item, dict):
+        return str(item.get(key) or "")
+    return str(getattr(item, key, "") or "")
 
 
 def send_telegram_message(text: str):
@@ -57,7 +64,21 @@ def run_cycle():
             except Exception as exc:
                 print(f"[Ashby:{board}] error: {exc}")
 
-        save_stats = collector.save_jobs(db, collected)
+        # Fetch fresher roles from LinkedIn, Indeed, and Google Jobs (Unstop/Naukri)
+        try:
+            collected.extend(collector.fetch_indian_portal_jobs())
+        except Exception as exc:
+            print(f"[IndianPortals] error: {exc}")
+
+        # Keep only fresher jobs in India (Bengaluru, Hyderabad, Chennai, etc.) or open Remote
+        filtered_jobs = [
+            job for job in collected
+            if is_fresher_job(_get_field(job, "title"), _get_field(job, "description"))
+            and is_india_or_remote_job(_get_field(job, "location"))
+        ]
+        print(f"Collected {len(collected)} total -> {len(filtered_jobs)} India/Remote fresher jobs.")
+
+        save_stats = collector.save_jobs(db, filtered_jobs)
         score_stats = scorer.score_all_jobs(db)
         print(f"Cycle complete: {save_stats} | {score_stats}")
 
@@ -69,7 +90,13 @@ def run_cycle():
             .all()
         )
 
-        new_matches = [j for j in top_jobs if j.id not in already_alerted]
+        new_matches = [
+            j for j in top_jobs
+            if j.id not in already_alerted
+            and is_fresher_job(j.title, getattr(j, "description", ""))
+            and is_india_or_remote_job(j.location)
+        ]
+
         sent = 0
         for job in new_matches[:10]:
             msg = (
