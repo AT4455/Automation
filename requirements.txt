@@ -8,3 +8,5 @@ pyyaml
 streamlit
 google-genai
 psycopg[binary]
+
+python-jobspy
